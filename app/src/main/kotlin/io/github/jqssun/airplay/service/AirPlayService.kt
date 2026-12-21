@@ -885,12 +885,16 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onMirrorRunning(running: Boolean) {
+        // 先更新 audioOnly 状态
+        _setAudioOnly(!running)
+        val audioOnly = !running
+        
         if (running) {
             videoRenderer.startSession()
             _mirroringActive.value = true
             // 镜像开始 → 拉起投屏页面
-            // 新增：只有非音频Only才拉起投屏页面
-            if (!_audioOnly.value) {
+            // 现在用刚算出的 audioOnly 判断
+            if (!_audioOnly) {
                 launchMainActivity()
             }
         } else {
@@ -909,7 +913,6 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 }
             }
         }
-        _setAudioOnly(!running)
     }
 
     private fun _setAudioOnly(audioOnly: Boolean) {
