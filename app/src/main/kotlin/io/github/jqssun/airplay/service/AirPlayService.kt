@@ -889,7 +889,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             videoRenderer.startSession()
             _mirroringActive.value = true
             // 镜像开始 → 拉起投屏页面
-            launchMainActivity()
+            // 新增：只有非音频Only才拉起投屏页面
+            if (!_audioOnly.value) {
+                launchMainActivity()
+            }
         } else {
             videoRenderer.stopSession()
             _mirroringActive.value = false
