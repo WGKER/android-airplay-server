@@ -898,11 +898,8 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onMirrorRunning(running: Boolean) {
-        if (running) {
+        if (running) videoRenderer.startSession() else {
             videoRenderer.startSession()
-            }
-        } else {
-            videoRenderer.stopSession()
             _mirroringActive.value = false
         }
         _setAudioOnly(!running)
