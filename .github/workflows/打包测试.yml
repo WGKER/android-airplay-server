@@ -1,4 +1,4 @@
-name: Generate APK
+name: 打包测试APK
 
 env:
   main_project_module: app
