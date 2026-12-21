@@ -827,7 +827,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             mediaSession?.isActive = false
             _refreshDacpPlayer()
             _updateMediaNotification()
-            
+     }
             // 最后一个 AirPlay 客户端断开 → 返回电视桌面
             _mainHandler.post {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
@@ -841,7 +841,6 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                     Log.w(TAG, "Failed to go home", e)
                 }
             }
-        }
                 
         log("Sender disconnected (${_connectionCount.value})")
     }
