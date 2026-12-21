@@ -885,9 +885,26 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onMirrorRunning(running: Boolean) {
-        if (running) videoRenderer.startSession() else {
+        if (running) {
+            videoRenderer.startSession()
+            _mirroringActive.value = true
+            // 镜像开始 → 拉起投屏页面
+            launchMainActivity()
+        } else {
             videoRenderer.stopSession()
             _mirroringActive.value = false
+            // 镜像停止 → 切回电视桌面
+            Handler(Looper.getMainLooper()).post {
+                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+                try {
+                    startActivity(homeIntent)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to go home", e)
+                }
+            }
         }
         _setAudioOnly(!running)
     }
