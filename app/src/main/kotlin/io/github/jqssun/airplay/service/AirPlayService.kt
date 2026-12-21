@@ -894,7 +894,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _mirroringActive.value = true
             // 镜像开始 → 拉起投屏页面
             // 现在用刚算出的 audioOnly 判断
-            if (!_audioOnly) {
+            if (!audioOnly) {
                 launchMainActivity()
             }
         } else {
