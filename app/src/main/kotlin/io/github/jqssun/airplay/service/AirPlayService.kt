@@ -827,7 +827,22 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             mediaSession?.isActive = false
             _refreshDacpPlayer()
             _updateMediaNotification()
+            
+            // 最后一个 AirPlay 客户端断开 → 返回电视桌面
+            _mainHandler.post {
+                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+                try {
+                    startActivity(homeIntent)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to go home", e)
+                }
+            }
         }
+                
         log("Sender disconnected (${_connectionCount.value})")
     }
 
@@ -885,34 +900,14 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onMirrorRunning(running: Boolean) {
-        // 先更新 audioOnly 状态
-        _setAudioOnly(!running)
-        val audioOnly = !running
-        
         if (running) {
             videoRenderer.startSession()
-            _mirroringActive.value = true
-            // 镜像开始 → 拉起投屏页面
-            // 现在用刚算出的 audioOnly 判断
-            if (!audioOnly) {
-                launchMainActivity()
             }
         } else {
             videoRenderer.stopSession()
             _mirroringActive.value = false
-            // 镜像停止 → 切回电视桌面
-            Handler(Looper.getMainLooper()).post {
-                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory(Intent.CATEGORY_HOME)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                }
-                try {
-                    startActivity(homeIntent)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to go home", e)
-                }
-            }
         }
+        _setAudioOnly(!running)
     }
 
     private fun _setAudioOnly(audioOnly: Boolean) {
