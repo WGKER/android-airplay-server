@@ -827,7 +827,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             mediaSession?.isActive = false
             _refreshDacpPlayer()
             _updateMediaNotification()
-            // 最后一个 AirPlay 客户端断开 → 返回电视桌面
+            // 最后一个 AirPlay 客户端断开 → 返回电视桌面，（依据connected连接判断）音视频投放断开连接，切回电视界面
             _mainHandler.post {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
